@@ -43,7 +43,7 @@
   var LIGHT = "precision highp float;uniform vec2 r;uniform float t,H,yaw,g,seed,charge,grow,turn;uniform vec3 c1,c2,c3;uniform vec4 P[24];" + NOISE +
     "float curtain(vec2 p){vec2 q=p*.42+seed;vec2 w=vec2(n(q*.8+t*.021),n(q*.8+vec2(9.,3.)-t*.017))-.5;q+=w*2.3;" +
     "float v=n(q*1.15+vec2(t*.012,0.));float e=1.-abs(v*2.-1.);e=pow(e,17.)*1.25;float v2=n(q*1.9+31.);float e2=pow(1.-abs(v2*2.-1.),14.)*.55;" +
-    "float fine=.12+2.3*pow(n(p*19.+w*9.+t*.12),1.9)*n(p*3.4-t*.05)*1.9+.45*n(p*7.+t*.06)*n(p*2.1);return (e+e2)*fine*(.22+.78*smoothstep(.16,.62,n(p*.30+seed*3.+t*.009)));}" +
+    "float fine=.12+2.3*pow(n(p*19.+w*9.+t*.12),1.9)*n(p*3.4-t*.05)*1.9+.45*n(p*7.+t*.06)*n(p*2.1);fine*=.62+.76*n(p*47.+w*14.+t*.16);return (e+e2)*fine*(.22+.78*smoothstep(.16,.62,n(p*.30+seed*3.+t*.009)));}" +
     "void main(){vec2 v=gl_FragCoord.xy/r;float x=(v.x-.5)*r.x/r.y,y=v.y-H;vec3 c=vec3(0.);" +
     "if(y>-.012){vec3 d=normalize(vec3(x*1.15,max(y,0.)*1.25+.015,1.));float a=yaw,cs=cos(a),sn=sin(a);d.xz=mat2(cs,-sn,sn,cs)*d.xz;" +
     "float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))+turn*.618034);" +
@@ -52,7 +52,7 @@
     "float reach=grow*1.25-abs(x)*1.1-n(vec2(x*9.+seed,2.))*.16,top=max(grow-.12,0.)*1.5;float op=smoothstep(0.,.22,reach)*(1.-smoothstep(top,top+.22,y))+step(1.,grow);op=min(op,1.);c*=1.-.72*smoothstep(.46,.78,y);c*=op*(1.+1.6*(1.-grow)*exp(-y*7.));c*=.31*g*(1.+charge*.8);c*=smoothstep(-.01,.10,y);" +
     // what a finger paints: a curtain standing on its path
     "vec3 z=vec3(0.);for(int i=0;i<23;i++){vec4 A=P[i],B=P[i+1];if(A.z>0.&&B.z>0.&&A.w==B.w){float q=B.x-A.x;float u=abs(q)<.0005?0.:clamp((x-A.x)/q,0.,1.);" +
-    "float dx=x-mix(A.x,B.x,u);float f=exp(-dx*dx*3800.);float by=mix(A.y,B.y,u),s=mix(A.z,B.z,u);float dy=v.y-by;" +
+    "float dx=x-mix(A.x,B.x,u);float f=exp(-dx*dx*3800.);float by=mix(A.y,B.y,abs(q)<.004?u:clamp((x-A.x)/q,-1.5,2.5)),s=mix(A.z,B.z,u);float dy=v.y-by;" +
     "float ray=.35+1.1*n(vec2(x*46.+seed,t*.5))*n(vec2(x*13.,t*.3+4.));float b=smoothstep(-.012,.012,dy)*exp(-max(dy,0.)*(6.5-3.*ray));" +
     "z=max(z,mix(mix(c3,c1,smoothstep(0.,.05,dy)),c2,smoothstep(.05,.30,dy))*b*f*s*ray*.95+c3*f*s*exp(-abs(dy)*110.)*.30);}}c+=z;" +
     "}gl_FragColor=vec4(sqrt(1.-exp(-c*1.1)),1.);}";
@@ -99,7 +99,7 @@
     ".acb button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.acb button:focus-visible{outline:2px solid var(--a);outline-offset:3px}" +
     ".acb .mark{position:absolute;left:0;right:0;top:calc(max(env(safe-area-inset-top,0px),44px) + 26px);text-align:center;pointer-events:none;transition:opacity 1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}" +
     ".acb .mark b{display:flex;justify-content:center;gap:.16em;font:400 38px/1.1 AuraWide,system-ui;filter:drop-shadow(0 1px 5px rgba(2,5,30,.75)) drop-shadow(0 0 18px rgba(110,220,255,.45))}" +
-    ".acb .mark i{font-style:normal;color:var(--c)}.acb .mark span{display:block;margin-top:9px;font:400 10px/1 AuraWide,system-ui;letter-spacing:.52em;margin-right:-.52em;color:#cfe0ff;opacity:.86}" +
+    ".acb .mark i{font:inherit;letter-spacing:0;color:var(--c)}.acb .mark span{display:block;margin-top:9px;font:400 10px/1 AuraWide,system-ui;letter-spacing:.52em;margin-right:-.52em;color:#cfe0ff;opacity:.86}" +
     // opening: a line of light, the letters catch it one by one, then it opens into the sky
     ".acb .dark{position:absolute;inset:0;background:radial-gradient(90% 42% at 50% 47%,#0c1338,#04061a 72%);pointer-events:none;transition:opacity 1.5s ease .1s}.acb:not([data-s=load]) .dark{opacity:0}" +
     ".acb .beam{position:absolute;left:0;right:0;top:47%;height:2px;margin-top:-1px;pointer-events:none;transition:transform 1.3s cubic-bezier(.5,0,.15,1),opacity 1.2s ease .15s}.acb:not([data-s=load]) .beam{transform:scaleY(22);opacity:0}.acb:not([data-s=load]) .beam::before{display:none}" +
@@ -126,7 +126,10 @@
     ".acb .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}.acb .orb{display:grid;justify-items:center;gap:9px;font-size:13px;font-weight:500;text-align:center;line-height:1.25;align-content:start}.acb .orb i{width:78px;height:78px;border-radius:50%;position:relative;overflow:hidden;background:#0b1130;box-shadow:0 0 26px -4px var(--a),inset 0 0 0 .7px rgba(255,255,255,.28)}" +
     ".acb .orb i::before{content:'';position:absolute;inset:-12%;background:radial-gradient(60% 34% at 40% 66%,var(--a),transparent 72%),radial-gradient(70% 60% at 66% 26%,var(--b),transparent 74%),radial-gradient(40% 14% at 52% 70%,#fff,transparent 80%);filter:blur(4px)}.acb .orb[data-no]{color:#8494bd}.acb .orb[data-no] i{box-shadow:inset 0 0 0 1px rgba(160,180,230,.22);background:rgba(120,140,200,.07)}.acb .orb[data-no] i::before{opacity:.20;filter:blur(9px)}" +
     ".acb .foot{margin:22px 0 0;padding-top:16px;border-top:.7px solid rgba(200,215,255,.18);display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px;color:#a9b9de}.acb .foot button{flex:none;min-height:44px;padding:0 4px;color:#f2f6ff;font-weight:600;font-size:15px}" +
-    ".acb .pic{display:block;width:min(62vw,270px);border-radius:22px;margin:4px auto 14px;-webkit-touch-callout:default;-webkit-user-select:auto;touch-action:auto;box-shadow:0 14px 50px rgba(0,0,0,.5)}.acb .sheet .c{text-align:center;margin:0 0 6px;color:#dbe5ff}" +
+    ".acb .pic{position:relative;width:min(56vw,30vh,250px);margin:2px auto 18px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 3px #05071c,0 0 0 4px rgba(200,215,255,.30),0 18px 60px rgba(0,0,0,.55)}.acb .pic img{display:block;width:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto}" +
+    ".acb .clock{position:absolute;left:0;right:0;top:9%;text-align:center;pointer-events:none;color:#fff;font-size:10.5px;font-weight:600}.acb .clock b{display:block;font:600 48px/1.05 -apple-system,system-ui,sans-serif;letter-spacing:-.02em}" +
+    ".acb .two{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:0 0 12px;border-radius:24px;background:rgba(160,185,255,.13)}.acb .two button{min-height:42px;border-radius:21px;font-size:15px;font-weight:600;color:#b9c9ea}.acb .two [aria-pressed=true]{background:rgba(190,208,255,.24);color:#fff}" +
+    ".acb .go{display:block;width:100%;height:52px;border-radius:26px;background:#f2f6ff;color:#0a1030;font-size:16px;font-weight:600;margin:0 0 12px}.acb .sheet .c{text-align:center;margin:0 0 4px;color:#b9c9ea;font-size:14px;text-wrap:balance}.acb .wait{height:46vh;display:grid;place-content:center;color:#b9c9ea;font-size:16px}" +
     "@media (max-height:700px){.acb .ask .ring{width:84px;height:84px}.acb .you h2{font-size:28px}}@media (prefers-reduced-motion:reduce){.acb .mark,.acb .beam{transition-duration:.01s}.acb .mark i,.acb .beam::before,.acb .beam::after{animation:acbfade .6s ease both!important}.acb .ring::before,.acb .ring::after{animation:none!important}}";
 
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
@@ -188,7 +191,7 @@
     function button(cls, id, html, label) { var b = el("button", cls, bar); b.dataset.do = id; b.innerHTML = html; b.setAttribute("aria-label", label); return b; }
     button("next", "again", T("Read another", "En lire une autre"), T("Read another", "En lire une autre"));
     button("sq", "browse", '<svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.4"/><circle cx="17" cy="7" r="3.4"/><circle cx="7" cy="17" r="3.4"/><circle cx="17" cy="17" r="3.4"/></svg>', T("Browse auras", "Parcourir les auras"));
-    button("sq", "save", '<svg viewBox="0 0 24 24"><path d="M12 15V3.8M7.8 7.8 12 3.6l4.2 4.2M6.5 11H5v9.5h14V11h-1.500"/></svg>', T("Share a picture", "Partager une image"));
+    button("sq", "save", '<svg viewBox="0 0 24 24"><path d="M12 15V3.8M7.8 7.8 12 3.6l4.2 4.2M6.5 11H5v9.5h14V11h-1.500"/></svg>', T("Keep a picture", "Garder une image"));
     var tip = el("div", "tip", root); tip.textContent = T("Swipe to paint the sky", "Glissez pour peindre le ciel");
     var veil = el("button", "veil", root), sheet = el("div", "sheet", root);
     veil.dataset.do = "shut"; veil.tabIndex = -1; veil.setAttribute("aria-label", T("Close", "Fermer"));
@@ -217,20 +220,20 @@
     function draw(W, H, big) {
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       if (!gl) return;
-      var w = Math.round(W * (big ? .4 : lightScale / quality)), h = Math.round(H * (big ? .4 : lightScale / quality)), L = target("light", w, h), a = target("a", w >> 1, h >> 1), b = target("b", w >> 1, h >> 1), p, u;
+      var part = big ? Math.min(.56, 1000 / W) : lightScale / quality, w = Math.round(W * part), h = Math.round(H * part), wide = big ? w / (root.clientWidth * .9) : 1, L = target("light", w, h), a = target("a", w >> 1, h >> 1), b = target("b", w >> 1, h >> 1), p, u;
       function pass(P, to, x, y) { gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, x, y); gl.uniform2f(P.u.r, x, y); return P.u; }
       function sees(unit, x, loc) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(loc, unit); }
       function go() { gl.drawArrays(gl.TRIANGLES, 0, 3); }
       function shared(u) { gl.uniform1f(u.t, S.t); gl.uniform1f(u.H, S.H); gl.uniform1f(u.yaw, S.yaw); gl.uniform1f(u.g, S.g); gl.uniform3fv(u.c1, C[0]); gl.uniform3fv(u.c2, C[1]); gl.uniform3fv(u.c3, C[2]); }
       u = pass(prog.light, L, w, h); shared(u); gl.uniform1f(u.seed, seed); gl.uniform1f(u.charge, S.charge); gl.uniform1f(u.grow, big ? 1 : S.grow); p = new Float32Array(96); path.forEach(function (q, i) { p.set([q.x, q.y, Math.max(0, q.s), q.k], i * 4); }); gl.uniform4fv(u.P, p);
       gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-      for (var q = 0, k = big || L.fresh ? 12 : 1; q < k; q++) { gl.blendColor(0, 0, 0, k > 1 ? 1 / (q + 1) : .18); gl.uniform1f(u.turn, turn = (turn + 1) % 64); go(); }
+      for (var q = 0, k = big ? 24 : L.fresh ? 12 : 1; q < k; q++) { gl.blendColor(0, 0, 0, k > 1 ? 1 / (q + 1) : .18); gl.uniform1f(u.turn, turn = (turn + 1) % 64); go(); }
       gl.disable(gl.BLEND); L.fresh = false;
-      u = pass(prog.blur, a, a.w, a.h); sees(0, L, u.A); gl.uniform2f(u.d, 1.6 / a.w, 0); go();
-      u = pass(prog.blur, b, b.w, b.h); sees(0, a, u.A); gl.uniform2f(u.d, 0, 1.6 / b.h); go();
-      u = pass(prog.blur, a, a.w, a.h); sees(0, b, u.A); gl.uniform2f(u.d, 3.6 / a.w, 0); go();
-      u = pass(prog.blur, b, b.w, b.h); sees(0, a, u.A); gl.uniform2f(u.d, 0, 3.6 / b.h); go();
-      u = pass(prog.scene, null, W, H); shared(u); sees(0, L, u.A); sees(1, b, u.G); gl.uniform1f(u.flash, S.flash); gl.uniform2f(u.ar, 1.1 / w, 1.1 / h); gl.uniform1f(u.px, W / root.clientWidth); gl.uniform4f(u.M, meteor.x || 0, meteor.y || 0, meteor.d || 1, meteor.a); go();
+      u = pass(prog.blur, a, a.w, a.h); sees(0, L, u.A); gl.uniform2f(u.d, 1.6 * wide / a.w, 0); go();
+      u = pass(prog.blur, b, b.w, b.h); sees(0, a, u.A); gl.uniform2f(u.d, 0, 1.6 * wide / b.h); go();
+      u = pass(prog.blur, a, a.w, a.h); sees(0, b, u.A); gl.uniform2f(u.d, 3.6 * wide / a.w, 0); go();
+      u = pass(prog.blur, b, b.w, b.h); sees(0, a, u.A); gl.uniform2f(u.d, 0, 3.6 * wide / b.h); go();
+      u = pass(prog.scene, null, W, H); shared(u); sees(0, L, u.A); sees(1, b, u.G); gl.uniform1f(u.flash, S.flash); gl.uniform2f(u.ar, 1.1 / w, 1.1 / h); gl.uniform1f(u.px, W / root.clientWidth); gl.uniform4f(u.M, meteor.x || 0, meteor.y || 0, meteor.d || 1, big ? 0 : meteor.a); go();
     }
 
     // how much light there is in a sky (0 to 1), and how far across it reaches, before anyone sees it
@@ -322,15 +325,34 @@
       },
       quiet: function (b) { sound.on = !sound.on; put("auraclip.quiet", sound.on ? null : "1"); if (!sound.on) sound.fall(.05); b.textContent = sound.on ? T("Sound on", "Son activ\u00e9") : T("Sound off", "Son coup\u00e9"); if (sound.on) sound.bell(440, .1); },
       see: function (b) { shut(); stage("bloom"); S.flash = .35; S.g = 1.3; S.grow = .12; sound.bloom(AURAS[found[+b.dataset.i].k][5]); tick("medium", .7); later(function () { reveal(found[+b.dataset.i]); }, 350); },
-      save: function () {
-        tick("light", .5); var W = 1170, H = 2532, c = el("canvas"), x = c.getContext("2d"), A = AURAS[now.k], keep = S.H; c.width = W; c.height = H; S.H = .2; draw(W, H, true); if (gl) x.drawImage(cv, 0, 0); S.H = keep;
-        var g = x.createLinearGradient(0, H * .68, 0, H); g.addColorStop(0, "rgba(3,5,22,0)"); g.addColorStop(1, "rgba(3,5,22,.82)"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.textAlign = "center"; x.fillStyle = "#fff"; x.shadowColor = rgb(A[2]); x.shadowBlur = 60; var z = 92; do { x.font = "400 " + z + "px AuraWide,system-ui"; z -= 4; } while (x.measureText(A[0]).width > W - 150 && z > 40); x.fillText(A[0], W / 2, H - 430);
-        x.shadowBlur = 0; x.fillStyle = "#e3ebff"; x.font = "400 46px -apple-system,system-ui,sans-serif"; var words = A[1].split(" "), row = "", y = H - 335; words.forEach(function (w) { if (x.measureText(row + w).width > W - 230) { x.fillText(row.trim(), W / 2, y); y += 62; row = ""; } row += w + " "; }); x.fillText(row.trim(), W / 2, y); x.fillStyle = "#cfe0ff"; x.font = "400 30px AuraWide,system-ui"; x.fillText("A  U  R  A", W / 2, H - 130);
-        var url = c.toDataURL("image/jpeg", .92);
-        function shown() { sheet.textContent = ""; grab(); var i = el("img", "pic", sheet); i.src = url; i.alt = A[0]; el("p", "c", sheet).textContent = T("Touch and hold the picture to save it", "Touchez longuement l\u2019image pour l\u2019enregistrer"); up(); }
-        if (window.Aura && window.Aura.share) window.Aura.share({ files: [{ data: url.split(",")[1], type: "image/jpeg", name: "aura.jpg" }] }).catch(shown); else shown();
+      save: function () { tick("light", .5); pics = {}; sheet.textContent = ""; grab(); el("div", "wait", sheet).textContent = T("Drawing it in full quality\u2026", "Dessin en pleine qualit\u00e9\u2026"); up(); later(function () { if (root.classList.contains("up")) photo(true); }, 560); },
+      wall: function () { tick("light", .4); photo(true); }, named: function () { tick("light", .4); photo(false); },
+      share: function () {
+        tick("medium", .6); window.Aura.share({ files: [{ data: shot.split(",")[1], type: "image/jpeg", name: "aura.jpg" }] }).catch(function () { shot && note(true); });
       }
     };
+    var shot = "", pics = {}, noteLine = null;
+    function note(byHand) {
+      noteLine.textContent = (byHand ? T("Touch and hold the picture to save it.", "Touchez longuement l\u2019image pour l\u2019enregistrer.") : T("Choose Save Image.", "Choisissez Enregistrer l\u2019image.")) +
+        (sheet.dataset.wall ? /Android/.test(navigator.userAgent) ? T(" Then open it in your photos and set it as wallpaper.", " Puis ouvrez-la dans vos photos et choisissez-la comme fond d\u2019\u00e9cran.") : T(" Then in Photos: Share, Use as Wallpaper.", " Puis dans Photos : Partager, Utiliser en fond d\u2019\u00e9cran.") : "");
+    }
+    function picture(wall) { // the sky by itself in this phone's own size, or with its name
+      var q = Math.min(window.devicePixelRatio || 1, 3), a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), phone = wall && b / a > 1.6, up_ = Math.min(4 / 3, 3800 / (b * q)), W = phone ? Math.round(a * q * up_) : 1290, H = phone ? Math.round(b * q * up_) : 2796;
+      var c = el("canvas"), x = c.getContext("2d"), A = AURAS[now.k], keep = [S.H, S.g, S.flash]; c.width = W; c.height = H; S.H = .2; S.g = wantG; S.flash = 0; draw(W, H, true); if (gl) x.drawImage(cv, 0, 0); S.H = keep[0]; S.g = keep[1]; S.flash = keep[2];
+      if (!wall) {
+        var g = x.createLinearGradient(0, H * .68, 0, H); g.addColorStop(0, "rgba(3,5,22,0)"); g.addColorStop(1, "rgba(3,5,22,.82)"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.textAlign = "center"; x.fillStyle = "#fff"; x.shadowColor = rgb(A[2]); x.shadowBlur = 60; var z = 92; do { x.font = "400 " + z + "px AuraWide,system-ui"; z -= 4; } while (x.measureText(A[0]).width > W - 150 && z > 40); x.fillText(A[0], W / 2, H - 430);
+        x.shadowBlur = 0; x.fillStyle = "#e3ebff"; x.font = "400 46px -apple-system,system-ui,sans-serif"; var words = A[1].split(" "), row = "", y = H - 335; words.forEach(function (w) { if (x.measureText(row + w).width > W - 230) { x.fillText(row.trim(), W / 2, y); y += 62; row = ""; } row += w + " "; }); x.fillText(row.trim(), W / 2, y); x.fillStyle = "#cfe0ff"; x.font = "400 30px AuraWide,system-ui"; x.fillText("A  U  R  A", W / 2, H - 130);
+      }
+      return c.toDataURL("image/jpeg", .97);
+    }
+    function photo(wall) {
+      shot = pics[wall] || (pics[wall] = picture(wall)); wall ? sheet.dataset.wall = "1" : delete sheet.dataset.wall; sheet.textContent = ""; grab();
+      var pic = el("div", "pic", sheet), i = el("img", "", pic); i.src = shot; i.alt = AURAS[now.k][0];
+      if (wall) { var d = new Date(), k = el("div", "clock", pic); el("span", "", k).textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }); el("b", "", k).textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, ""); }
+      var two = el("div", "two", sheet); [["wall", T("Lock Screen", "\u00c9cran verrouill\u00e9"), wall], ["named", T("With its name", "Avec son nom"), !wall]].forEach(function (o_) { var b = el("button", "", two); b.dataset.do = o_[0]; b.textContent = o_[1]; b.setAttribute("aria-pressed", String(!!o_[2])); });
+      var can = !!(window.Aura && window.Aura.share); if (can) { var go = el("button", "go", sheet); go.dataset.do = "share"; go.textContent = T("Save or share", "Enregistrer ou partager"); }
+      noteLine = el("p", "c", sheet); note(!can);
+    }
 
     // ---------------- touch ----------------
     function held() { var k = Object.keys(fingers); return k.length === 2 && k.every(function (i) { return fingers[i].y < root.clientHeight / 3; }); }

@@ -1,10 +1,10 @@
 # AuraClipBase
 
-See your aura. Touch and hold the sky, light gathers under your finger, and the northern lights burst into your colors, with a name and a line about you. Then paint the sky with a finger, read a friend's, find all twelve, and share a picture. Made for pages that open in Aura Browser and its App Clip.
+See your aura. Touch and hold the sky, light gathers under your finger, and the northern lights burst into your colors, with a name and a line about you. Then paint the sky with a finger, read a friend's, find all twelve, and save yours as a high-quality wallpaper for your lock screen. Made for pages that open in Aura Browser and its App Clip.
 
 ![The sky, holding a finger on it, an aura, painting, and the collection](preview.jpg)
 
-One file, about 32 KB compressed. No libraries, nothing sent anywhere.
+One file, about 33 KB compressed. No libraries, nothing sent anywhere.
 
 ## Add it
 
