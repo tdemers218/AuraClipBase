@@ -4,7 +4,7 @@ See your aura. Touch and hold the sky, light gathers under your finger, and the 
 
 ![The sky, holding a finger on it, an aura, painting, and the collection](preview.jpg)
 
-One file, about 31 KB compressed. No libraries, nothing sent anywhere.
+One file, about 32 KB compressed. No libraries, nothing sent anywhere.
 
 ## Add it
 
